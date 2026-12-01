@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isProjectEnrolled } from "@/lib/guided-projects/enrollment";
 import ProjectEnrollmentButton from "@/components/guided-projects/ProjectEnrollmentButton";
+import FinalResultPreview from "@/components/guided-projects/FinalResultPreview";
 
 // Keep the database as the only source of truth for lesson content.
 import { getGuidedLearningPath } from "@/lib/guided-projects/guided-server";
@@ -266,12 +267,14 @@ export default async function EcommerceFrontendPage() {
                 <span aria-hidden="true">↓</span>
               </a>
 
-              <a
-                href="#preview"
-                className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-bold text-slate-700 transition-colors hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-[#151d34] dark:text-slate-200 dark:hover:border-cyan-400"
-              >
-                View Final Result
-              </a>
+              <FinalResultPreview
+                projectName="E-commerce Frontend"
+                images={[
+                  { src: "/projects/ecommerce-frontend/mission-14.png", alt: "Finished ecommerce storefront interface", caption: "Finished storefront" },
+                  { src: "/projects/ecommerce-frontend/mission-08.png", alt: "Ecommerce product showcase", caption: "Product showcase" },
+                  { src: "/projects/ecommerce-frontend/mission-12.png", alt: "Ecommerce shopping cart", caption: "Shopping cart" },
+                ]}
+              />
 
               {!isEnrolled ? (
                 <div className="flex flex-col items-start gap-2">

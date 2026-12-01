@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isProjectEnrolled } from "@/lib/guided-projects/enrollment";
 import ProjectEnrollmentButton from "@/components/guided-projects/ProjectEnrollmentButton";
+import FinalResultPreview from "@/components/guided-projects/FinalResultPreview";
 
 // Keep the database as the only source of truth for lesson content.
 import { getPortfolioLearningPath } from "./portfolio-server";
@@ -271,12 +272,14 @@ export default async function PersonalPortfolioPage() {
                 <span aria-hidden="true">↓</span>
               </a>
 
-              <a
-                href="#preview"
-                className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-bold text-slate-700 transition-colors hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-[#151d34] dark:text-slate-200 dark:hover:border-cyan-400"
-              >
-                View Final Result
-              </a>
+              <FinalResultPreview
+                projectName="Personal Portfolio"
+                images={[
+                  { src: "/project-assets/personal-portfolio/project-preview-hero.png", alt: "Finished portfolio desktop hero and profile card", caption: "Finished portfolio — desktop" },
+                  { src: "/project-assets/personal-portfolio/project-preview-projects.png", alt: "Finished portfolio with project showcase cards", caption: "Project showcase" },
+                  { src: "/project-assets/personal-portfolio/project-preview-mobile.png", alt: "Finished portfolio mobile responsive design", caption: "Responsive mobile layout" },
+                ]}
+              />
 
               {!isEnrolled ? (
                 <div className="flex flex-col items-start gap-2">

@@ -16,8 +16,8 @@ export default async function ReactAssessmentPage({params}:{params:Promise<{proj
       assessmentTitle:assessment.assessmentTitle,
       questions:assessment.questions,
       isUnlocked:assessment.isUnlocked,
-      isCompleted:assessment.savedScore!==null,
-      completedAt:null,
+      isCompleted:assessment.isCompleted,
+      completedAt:assessment.completedAt,
       completedMissions:assessment.completedMissions,
       totalMissions:assessment.totalMissions,
     }}

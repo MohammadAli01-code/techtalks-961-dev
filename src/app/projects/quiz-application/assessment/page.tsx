@@ -25,8 +25,8 @@ export default async function AssessmentPage() {
         assessmentTitle: result.assessmentTitle,
         questions: result.questions,
         isUnlocked: result.isUnlocked,
-        isCompleted: result.savedScore !== null,
-        completedAt: null,
+        isCompleted: result.isCompleted,
+        completedAt: result.completedAt,
         completedMissions: result.completedMissions,
         totalMissions: result.totalMissions,
       }}

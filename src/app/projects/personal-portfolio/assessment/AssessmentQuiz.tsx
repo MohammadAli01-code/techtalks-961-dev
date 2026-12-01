@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import AssessmentResults from "@/components/guided-projects/AssessmentResults";
+import ConfirmAssessmentDialog from "@/components/guided-projects/ConfirmAssessmentDialog";
 import type { AssessmentQuestion } from "../assessment-server";
 import { submitPortfolioAssessment } from "../assessment-actions";
 
@@ -140,7 +142,7 @@ export default function AssessmentQuiz({ assessment, savedScore }: Props) {
             </div>
             <div className="rounded-2xl border border-blue-200 bg-blue-50 px-5 py-4 text-center dark:border-cyan-400/20 dark:bg-cyan-400/10">
               <p className="font-mono text-3xl font-extrabold text-blue-600 dark:text-cyan-300">
-                03
+                {String(assessment.questions.length).padStart(2, "0")}
               </p>
               <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                 Questions
@@ -193,72 +195,13 @@ export default function AssessmentQuiz({ assessment, savedScore }: Props) {
             </Link>
           </section>
         ) : isCompleted ? (
-          <section
-            aria-live="polite"
-            className="mt-8 rounded-3xl border border-emerald-200 bg-white p-7 shadow-sm dark:border-emerald-400/20 dark:bg-[#121d35] sm:p-10"
-          >
-            <div
-              className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-3xl text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-300"
-              aria-hidden="true"
-            >
-              ✓
-            </div>
-            <p className="mt-6 font-mono text-xs font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">
-              Project officially completed
-            </p>
-            <h2 className="mt-3 text-3xl font-extrabold">
-              Congratulations! Your Personal Portfolio project is complete.
-            </h2>
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
-              You finished all {assessment.totalMissions} guided missions and
-              submitted your final assessment. Your first score and project
-              completion remain saved to your account after refreshing or
-              signing back in. Completion does not require a minimum quiz score.
-            </p>
-            {result ? (
-              <div className="mt-8 grid max-w-xl gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border border-blue-200 bg-blue-50 p-6 dark:border-cyan-400/20 dark:bg-cyan-400/10">
-                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-300">
-                    Your score
-                  </p>
-                  <p className="mt-2 font-mono text-4xl font-extrabold text-blue-600 dark:text-cyan-300">
-                    {result.correctAnswers}
-                    <span className="text-xl text-slate-400">
-                      {" "}
-                      / {result.totalQuestions}
-                    </span>
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-blue-200 bg-blue-50 p-6 dark:border-cyan-400/20 dark:bg-cyan-400/10">
-                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-300">
-                    Correct answers
-                  </p>
-                  <p className="mt-2 font-mono text-4xl font-extrabold text-blue-600 dark:text-cyan-300">
-                    {Math.round(
-                      (result.correctAnswers / result.totalQuestions) * 100,
-                    )}
-                    %
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <p className="mt-6 text-sm text-slate-500 dark:text-slate-400">
-                Your completion is saved. The score is not available for this
-                record.
-              </p>
-            )}
-            {completedNow && (
-              <p className="mt-4 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
-                Submission saved successfully.
-              </p>
-            )}
-            <Link
-              href={overviewHref}
-              className="mt-8 inline-flex rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-bold text-white hover:bg-blue-700 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300"
-            >
-              Back to Personal Portfolio →
-            </Link>
-          </section>
+          <AssessmentResults
+            projectName={"Personal Portfolio"}
+            overviewHref={overviewHref}
+            totalMissions={assessment.totalMissions}
+            result={result}
+            savedNow={completedNow}
+          />
         ) : (
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <div className="rounded-2xl border border-blue-200 bg-blue-50/80 px-5 py-4 dark:border-cyan-400/20 dark:bg-cyan-400/5">
@@ -270,7 +213,14 @@ export default function AssessmentQuiz({ assessment, savedScore }: Props) {
                   {answeredCount} / {assessment.questions.length} answered
                 </span>
               </div>
-              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-blue-100 dark:bg-slate-800">
+              <div
+                role="progressbar"
+                aria-label="Questions answered"
+                aria-valuemin={0}
+                aria-valuemax={assessment.questions.length}
+                aria-valuenow={answeredCount}
+                className="mt-3 h-2.5 overflow-hidden rounded-full bg-blue-100 dark:bg-slate-800"
+              >
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-400 transition-all"
                   style={{
@@ -283,6 +233,7 @@ export default function AssessmentQuiz({ assessment, savedScore }: Props) {
             {assessment.questions.map((question, index) => (
               <fieldset
                 key={question.id}
+                aria-labelledby={`assessment-question-${question.id}`}
                 className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700/70 dark:bg-[#121d35] sm:p-7"
                 disabled={isSubmitting}
               >
@@ -295,7 +246,7 @@ export default function AssessmentQuiz({ assessment, savedScore }: Props) {
                     Question {index + 1} of {assessment.questions.length}
                   </span>
                 </div>
-                <h2 className="mt-5 text-lg font-extrabold leading-8 sm:text-xl">
+                <h2 id={`assessment-question-${question.id}`} className="mt-5 text-lg font-extrabold leading-8 sm:text-xl">
                   {question.text}
                 </h2>
                 <div className="mt-6 grid gap-3">
@@ -304,7 +255,7 @@ export default function AssessmentQuiz({ assessment, savedScore }: Props) {
                     return (
                       <label
                         key={option.id}
-                        className={`flex cursor-pointer items-start gap-4 rounded-2xl border px-4 py-4 transition-colors sm:px-5 ${selected ? "border-blue-500 bg-blue-50 ring-2 ring-blue-500/10 dark:border-cyan-300 dark:bg-cyan-400/10" : "border-slate-200 bg-slate-50/60 hover:border-blue-300 hover:bg-blue-50/40 dark:border-slate-700 dark:bg-slate-800/40 dark:hover:border-cyan-400/40"}`}
+                        className={`flex cursor-pointer items-start gap-4 rounded-2xl border px-4 py-4 transition-colors sm:px-5 ${selected ? "focus-within:ring-2 focus-within:ring-blue-500/50 border-blue-500 bg-blue-50 ring-2 ring-blue-500/10 dark:border-cyan-300 dark:bg-cyan-400/10" : "focus-within:ring-2 focus-within:ring-blue-500/50 border-slate-200 bg-slate-50/60 hover:border-blue-300 hover:bg-blue-50/40 dark:border-slate-700 dark:bg-slate-800/40 dark:hover:border-cyan-400/40"}`}
                       >
                         <input
                           type="radio"
@@ -347,9 +298,9 @@ export default function AssessmentQuiz({ assessment, savedScore }: Props) {
               )}
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                  {answeredCount === 3
+                  {answeredCount === assessment.questions.length
                     ? "All questions answered"
-                    : `${3 - answeredCount} question(s) remaining`}
+                    : `${assessment.questions.length - answeredCount} question(s) remaining`}
                 </p>
                 <button
                   type="submit"
@@ -364,62 +315,12 @@ export default function AssessmentQuiz({ assessment, savedScore }: Props) {
         )}
 
         {showConfirmation && !isCompleted && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
-            role="presentation"
-          >
-            <div
-              role="alertdialog"
-              aria-modal="true"
-              aria-labelledby="assessment-confirm-title"
-              aria-describedby="assessment-confirm-description"
-              className="w-full max-w-md rounded-3xl border border-blue-200 bg-white p-7 shadow-2xl dark:border-cyan-400/30 dark:bg-[#121d35]"
-            >
-              <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-blue-600 dark:text-cyan-300">
-                Confirm your submission
-              </p>
-              <h2
-                id="assessment-confirm-title"
-                className="mt-3 text-2xl font-extrabold"
-              >
-                Submit all three answers?
-              </h2>
-              <p
-                id="assessment-confirm-description"
-                className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300"
-              >
-                Your first assessment result will be saved permanently and
-                cannot be replaced. Make sure you have reviewed all your
-                selections.
-              </p>
-              {error && (
-                <p
-                  role="alert"
-                  className="mt-4 rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-700 dark:bg-rose-400/10 dark:text-rose-200"
-                >
-                  {error}
-                </p>
-              )}
-              <div className="mt-7 flex flex-wrap justify-end gap-3">
-                <button
-                  type="button"
-                  disabled={isSubmitting}
-                  onClick={() => setShowConfirmation(false)}
-                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
-                >
-                  Review answers
-                </button>
-                <button
-                  type="button"
-                  disabled={isSubmitting}
-                  onClick={confirmSubmission}
-                  className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300"
-                >
-                  {isSubmitting ? "Saving…" : "Confirm & Submit"}
-                </button>
-              </div>
-            </div>
-          </div>
+          <ConfirmAssessmentDialog
+            isSubmitting={isSubmitting}
+            error={error}
+            onCancel={() => setShowConfirmation(false)}
+            onConfirm={confirmSubmission}
+          />
         )}
 
         <p className="mt-12 text-center text-xs font-semibold tracking-[0.2em] text-blue-600 dark:text-cyan-300">

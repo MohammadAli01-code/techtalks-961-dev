@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ProjectEnrollmentButton from "@/components/guided-projects/ProjectEnrollmentButton";
+import FinalResultPreview from "@/components/guided-projects/FinalResultPreview";
 import { getGuidedLearningPath } from "@/lib/guided-projects/guided-server";
 import { isProjectEnrolled } from "@/lib/guided-projects/enrollment";
 import { availableReactGuidedProjects, isActiveReactProject } from "@/lib/guided-projects/react-projects";
@@ -106,7 +107,7 @@ export default async function ReactProjectOverview({ params }: Props) {
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a href="#levels" className="inline-flex items-center justify-center rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-bold text-white hover:bg-blue-700 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300">Explore Learning Levels ↓</a>
-              <a href="#preview" className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-bold text-slate-700 hover:border-blue-400 dark:border-slate-700 dark:bg-[#151d34] dark:text-slate-200 dark:hover:border-cyan-400">View Final Result</a>
+              <FinalResultPreview projectName={config.title} images={[{ src: config.preview, alt: `Finished ${config.title} React application`, caption: "Finished React application" }]} />
               {!enrolled ? (
                 <ProjectEnrollmentButton slug={projectSlug} id="enrollment" />
               ) : (

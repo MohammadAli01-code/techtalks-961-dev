@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isProjectEnrolled } from "@/lib/guided-projects/enrollment";
 import ProjectEnrollmentButton from "@/components/guided-projects/ProjectEnrollmentButton";
+import FinalResultPreview from "@/components/guided-projects/FinalResultPreview";
 
 // Keep the database as the only source of truth for lesson content.
 import { getGuidedLearningPath } from "@/lib/guided-projects/guided-server";
@@ -266,12 +267,14 @@ export default async function QuizApplicationPage() {
                 <span aria-hidden="true">↓</span>
               </a>
 
-              <a
-                href="#preview"
-                className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-bold text-slate-700 transition-colors hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-[#151d34] dark:text-slate-200 dark:hover:border-cyan-400"
-              >
-                View Final Result
-              </a>
+              <FinalResultPreview
+                projectName="Quiz Application"
+                images={[
+                  { src: "/projects/quiz-application/mission-10.png", alt: "Finished quiz application with questions and score tracking", caption: "Finished quiz application" },
+                  { src: "/projects/quiz-application/mission-08.png", alt: "Quiz application progress interface", caption: "Question progress" },
+                  { src: "/projects/quiz-application/mission-04.png", alt: "Quiz application responsive interface", caption: "Quiz layout" },
+                ]}
+              />
 
               {!isEnrolled ? (
                 <div className="flex flex-col items-start gap-2">

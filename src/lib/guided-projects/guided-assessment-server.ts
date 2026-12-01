@@ -35,6 +35,7 @@ export async function getGuidedAssessment(slug: Slug) {
   return {
     assessmentTitle:assessment.title, questions:parsed,
     isUnlocked, completedMissions:finished.size, totalMissions:missions.length,
+    isCompleted: Boolean(result), completedAt: result?.completed_at ?? null,
     savedScore:result?.correct_answers!=null && result.total_questions!=null
       ? {correctAnswers:result.correct_answers,totalQuestions:result.total_questions} : null,
   };
