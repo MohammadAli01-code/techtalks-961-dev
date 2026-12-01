@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getGuidedLearningPath } from "@/lib/guided-projects/guided-server";
+import { supportedGuidedProjects, type GuidedProjectSlug } from "@/lib/guided-projects/project-config";
 
-type ProjectSlug = "quiz-application" | "ecommerce-frontend";
+type ProjectSlug = GuidedProjectSlug;
 
 type Result =
   | { success: true; alreadyCompleted: boolean }
@@ -26,7 +27,7 @@ export async function completeGuidedMission(
 ): Promise<Result> {
   // Validate incoming information.
   if (
-    !["quiz-application", "ecommerce-frontend"].includes(projectSlug) ||
+    !supportedGuidedProjects.includes(projectSlug) ||
     !Number.isSafeInteger(missionId) ||
     missionId <= 0
   ) {

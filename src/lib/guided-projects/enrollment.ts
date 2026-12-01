@@ -1,11 +1,14 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-// Only the three currently implemented guided projects support enrollment.
+// Keep this list limited to implemented guided journeys.
 export type EnrollableProjectSlug =
   | "personal-portfolio"
   | "quiz-application"
-  | "ecommerce-frontend";
+  | "ecommerce-frontend"
+  | "counter-app"
+  | "todo-list"
+  | "expense-tracker";
 
 /** Check enrollment for a known, authenticated learner and database project ID. */
 export async function isProjectEnrolled(userId: string, projectId: number) {

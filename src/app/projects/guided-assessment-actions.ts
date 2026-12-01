@@ -1,12 +1,13 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
-type Slug="quiz-application"|"ecommerce-frontend";
+import { supportedGuidedProjects, type GuidedProjectSlug } from "@/lib/guided-projects/project-config";
+type Slug=GuidedProjectSlug;
 type Result={success:true;correctAnswers:number;totalQuestions:number;alreadyCompleted:boolean}
   | {success:false;error:string};
 
 export async function submitGuidedAssessment(slug:Slug, optionIds:number[]):Promise<Result> {
-  if(!["quiz-application","ecommerce-frontend"].includes(slug)
+  if(!supportedGuidedProjects.includes(slug)
     || !Array.isArray(optionIds) || optionIds.length!==3 || new Set(optionIds).size!==3
     || optionIds.some((id)=>!Number.isSafeInteger(id)||id<=0)) {
       return {success:false,error:"Select one valid answer for each question."};

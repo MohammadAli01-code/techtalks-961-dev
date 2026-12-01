@@ -38,6 +38,7 @@ export const technologies: CatalogTechnology[] = [
     projects: [
       {
         id: "counter-app",
+        href: "/projects/counter-app",
         title: "Counter App",
         description:
           "Build an interactive counter using React state.",
@@ -45,12 +46,14 @@ export const technologies: CatalogTechnology[] = [
       },
       {
         id: "todo-list",
+        href: "/projects/todo-list",
         title: "Todo List",
         description: "Create, complete, and delete tasks.",
         difficulty: "Medium",
       },
       {
         id: "expense-tracker",
+        href: "/projects/expense-tracker",
         title: "Expense Tracker",
         description:
           "Track expenses and display spending summaries.",

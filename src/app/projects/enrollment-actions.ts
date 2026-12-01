@@ -4,11 +4,14 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-// Enrollment is currently available for our three completed projects.
+// Enrollment is available for implemented guided projects only.
 const availableProjects = [
   "personal-portfolio",
   "quiz-application",
   "ecommerce-frontend",
+  "counter-app",
+  "todo-list",
+  "expense-tracker",
 ] as const;
 
 type ProjectSlug = (typeof availableProjects)[number];
