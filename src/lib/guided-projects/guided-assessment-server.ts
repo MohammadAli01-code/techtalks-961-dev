@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getGuidedLearningPath } from "./guided-server";
-type Slug = "quiz-application" | "ecommerce-frontend";
+import type { GuidedProjectSlug } from "./project-config";
+type Slug = GuidedProjectSlug;
 
 export async function getGuidedAssessment(slug: Slug) {
   const supabase = await createClient();

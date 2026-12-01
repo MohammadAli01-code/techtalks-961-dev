@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { savePortfolioTaskProgress } from "@/app/projects/personal-portfolio/portfolio-progress-actions";
 import { completePortfolioMission } from "@/app/projects/personal-portfolio/portfolio-completion-actions";
 import { completeGuidedMission } from "@/app/projects/guided-completion-actions";
+import type { GuidedProjectSlug } from "@/lib/guided-projects/project-config";
 
 // Keep this interface compatible with the existing Portfolio mission data.
 // Other guided projects can reuse the same workspace later.
@@ -17,6 +18,8 @@ export type GuidedMission = {
   levelTitle: string;
   title: string;
   why: string;
+  conceptSummary?: string;
+  instructions?: string;
   workIn: string;
   tasks: string[];
   completedWhen: string;
@@ -39,7 +42,9 @@ type MissionWorkspaceProps = {
   imagePreview?: ReactNode;
   initialCompletedTaskIds: number[];
   initialMissionCompleted: boolean;
-  projectSlug?: "quiz-application" | "ecommerce-frontend";
+  projectSlug?: GuidedProjectSlug;
+  showDetailedInstructions?: boolean;
+  solutionDownloadHref?: string;
   finalAssessmentHref?: string;
 };
 
@@ -248,6 +253,8 @@ export default function MissionWorkspace({
   initialCompletedTaskIds,
   initialMissionCompleted,
   projectSlug,
+  showDetailedInstructions = false,
+  solutionDownloadHref,
   finalAssessmentHref,
 }: MissionWorkspaceProps) {
   // Task checkmarks and official completion are loaded from Supabase on the server.
@@ -614,6 +621,30 @@ export default function MissionWorkspace({
               </div>
             </section>
 
+            {showDetailedInstructions && (
+              <section className={`${panel} p-6 sm:p-8`} aria-labelledby="concepts-heading">
+                <h2 id="concepts-heading" className="text-xl font-extrabold text-slate-950 dark:text-white">
+                  React concepts and mission instructions
+                </h2>
+                {mission.conceptSummary && (
+                  <div className="mt-5 rounded-2xl border border-blue-200 bg-blue-50/60 p-5 dark:border-cyan-300/20 dark:bg-cyan-300/5">
+                    <p className="font-bold text-blue-700 dark:text-cyan-300">What you will learn</p>
+                    <p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-700 dark:text-slate-200">
+                      {mission.conceptSummary}
+                    </p>
+                  </div>
+                )}
+                {mission.instructions && (
+                  <div className="mt-5">
+                    <p className="font-bold text-slate-900 dark:text-white">Follow these steps</p>
+                    <p className="mt-3 whitespace-pre-line text-sm leading-8 text-slate-600 dark:text-slate-300">
+                      {mission.instructions}
+                    </p>
+                  </div>
+                )}
+              </section>
+            )}
+
             {/* Wide reading area for the tasks; a clearly separated visual reference.
                 On smaller screens the two panels stack at full width. */}
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,1fr)] 2xl:gap-8">
@@ -758,9 +789,8 @@ export default function MissionWorkspace({
                 ) : (
                   <div className="mt-5 flex items-start gap-3 rounded-2xl border border-blue-200 bg-blue-50 p-5 text-sm leading-7 text-blue-900 dark:border-cyan-300/20 dark:bg-cyan-300/[0.06] dark:text-cyan-100">
                     <Icon name="file" className="mt-1 h-5 w-5 shrink-0" />
-                    This mission builds the HTML foundation, so the page should
-                    look almost empty. Verify your browser tab title and
-                    document structure rather than relying on a screenshot.
+                    No visual reference is configured for this mission. Use the
+                    completion check below to verify your work.
                   </div>
                 )}
                 <div className="mt-6 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-7 text-emerald-900 dark:border-emerald-400/20 dark:bg-emerald-400/[0.07] dark:text-emerald-100">
@@ -895,9 +925,15 @@ export default function MissionWorkspace({
                       <code>{mission.solution}</code>
                     </pre>
                     <p className="border-t border-white/10 px-5 py-4 text-xs leading-6 text-slate-400">
-                      This is the relevant addition or replacement from your
-                      tutorial. Keep the code from earlier missions.
+                      {solutionDownloadHref
+                        ? "This is the complete App.tsx for this checkpoint. Download the full project below to get its CSS, components, and setup files too."
+                        : "This is the relevant addition or replacement from your tutorial. Keep the code from earlier missions."}
                     </p>
+                    {solutionDownloadHref && (
+                      <a href={solutionDownloadHref} download className="inline-flex items-center gap-2 px-5 pb-5 text-sm font-bold text-cyan-300 underline underline-offset-4 hover:text-white">
+                        Download full mission checkpoint (ZIP)
+                      </a>
+                    )}
                   </div>
                 ) : null}
               </div>
@@ -1152,7 +1188,7 @@ export default function MissionWorkspace({
                 className="relative mt-3 text-sm leading-7 text-slate-300"
               >
                 {!nextMission
-                  ? "This is the final Portfolio mission. Review your finished website before recording your completion."
+                  ? `This is the final ${projectName} mission. Review your finished project before recording your completion.`
                   : enteringNextLevel
                     ? `You're leaving Level ${mission.level}. Make sure you've completed every mission in this level and reviewed your work before starting Level ${nextMission.level}.`
                     : "You've checked every task in this mission. Compare your work with the expected result before continuing."}
@@ -1173,7 +1209,7 @@ export default function MissionWorkspace({
                 />
                 <span>
                   {!nextMission
-                    ? "I confirm that I finished the final mission and tested my portfolio."
+                    ? `I confirm that I finished the final mission and tested my ${projectName} project.`
                     : enteringNextLevel
                       ? "I confirm that I completed the missions in this level and checked my results."
                       : "I confirm that I finished this mission's work and checked my result."}

@@ -1,4 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
+import {
+  guidedProjectTechnology,
+  type GuidedProjectSlug,
+} from "./project-config";
 
 // Each task has a permanent database ID.
 // We will use it to save learner progress later.
@@ -28,6 +32,7 @@ type PortfolioMission = {
   levelTitle: string;
   title: string;
   why: string;
+  conceptSummary: string;
   workIn: string;
   instructions: string;
   tasks: string[];
@@ -51,21 +56,21 @@ function retrievalError(section: string, message?: string): never {
   throw new Error("Unable to load the guided learning path.");
 }
 
-export async function getGuidedLearningPath(projectSlug: "quiz-application" | "ecommerce-frontend") {
+export async function getGuidedLearningPath(projectSlug: GuidedProjectSlug) {
   const supabase = await createClient();
 
   // 1. Find the correct technology.
   const { data: technology, error: technologyError } = await supabase
     .from("technologies")
     .select("id")
-    .eq("slug", "html-css-js")
+    .eq("slug", guidedProjectTechnology[projectSlug])
     .single();
 
   if (technologyError || !technology) {
     retrievalError("technology", technologyError?.message);
   }
 
-  // 2. Find our Personal Portfolio project.
+  // 2. Find the project under its correct technology.
   const { data: project, error: projectError } = await supabase
     .from("projects")
     .select("id")
@@ -173,6 +178,7 @@ export async function getGuidedLearningPath(projectSlug: "quiz-application" | "e
       levelTitle: level.title,
       title: mission.title,
       why: mission.purpose ?? mission.summary,
+      conceptSummary: mission.summary ?? "",
       workIn: mission.file_to_edit ?? "",
       instructions: mission.instructions,
       tasks: taskItems.map((task) => task.instruction),

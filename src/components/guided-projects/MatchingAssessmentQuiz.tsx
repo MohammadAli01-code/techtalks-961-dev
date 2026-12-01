@@ -20,7 +20,8 @@ type SavedScore = {
   totalQuestions: number;
 };
 
-type ProjectSlug = "quiz-application" | "ecommerce-frontend";
+import type { GuidedProjectSlug } from "@/lib/guided-projects/project-config";
+type ProjectSlug = GuidedProjectSlug;
 
 type Props = {
   slug: ProjectSlug;

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useSyncExternalStore } from "react";
 
@@ -55,7 +55,7 @@ function formatDifficulty(
 // Only projects with implemented pages have active links.
 const implementedProjects = [
   "personal-portfolio",
-  "quiz-application", "ecommerce-frontend",
+  "quiz-application", "ecommerce-frontend", "counter-app", "todo-list", "expense-tracker",
 ];
 
 export default function ProjectCatalog({
@@ -96,7 +96,7 @@ export default function ProjectCatalog({
 
           // Connect implemented guided project pages.
           href:
-            technology.slug === "html-css-js" &&
+            ["html-css-js", "react"].includes(technology.slug) &&
             implementedProjects.includes(project.slug)
               ? `/projects/${project.slug}`
               : undefined,
