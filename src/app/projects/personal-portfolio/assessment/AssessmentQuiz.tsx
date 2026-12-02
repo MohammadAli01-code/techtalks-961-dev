@@ -142,7 +142,7 @@ export default function AssessmentQuiz({ assessment, savedScore }: Props) {
             </div>
             <div className="rounded-2xl border border-blue-200 bg-blue-50 px-5 py-4 text-center dark:border-cyan-400/20 dark:bg-cyan-400/10">
               <p className="font-mono text-3xl font-extrabold text-blue-600 dark:text-cyan-300">
-                {String(assessment.questions.length).padStart(2, "0")}
+                {String(assessment.isUnlocked && !isCompleted ? assessment.questions.length : 3).padStart(2, "0")}
               </p>
               <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                 Questions
