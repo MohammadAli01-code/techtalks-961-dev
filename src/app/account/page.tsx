@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ProfileCard from "./ProfileCard";
+import LearningProgress from "./LearningProgress";
 
 // Available programming paths.
 const technologies = [
@@ -135,59 +136,10 @@ export default async function AccountPage() {
             />
           </div>
 
-          {/* Learning progress */}
-          <section className={`${cardClass} lg:col-span-3`}>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="font-mono text-xs font-semibold text-blue-600 dark:text-cyan-400">
-                  {"// learning.progress"}
-                </p>
-
-                <h2 className="mt-2 text-xl font-bold">
-                  Learning Progress
-                </h2>
-              </div>
-
-              <span className="rounded-lg bg-blue-500/10 px-3 py-2 font-mono text-xs text-blue-600 dark:text-cyan-400">
-                {"<missions />"}
-              </span>
-            </div>
-
-            {/* Progress data has not been connected yet. */}
-            <div className="mt-6 rounded-xl border border-dashed border-blue-500/30 bg-blue-500/[0.04] px-5 py-9 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 font-mono text-2xl font-bold text-blue-600 dark:text-cyan-400">
-                {"</>"}
-              </div>
-
-              <h3 className="mt-4 text-lg font-bold">
-                Your Next Mission Awaits
-              </h3>
-
-              <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-slate-600 dark:text-slate-400">
-                Explore guided projects and build real programming skills.
-                Your saved progress will appear here once progress tracking
-                is connected.
-              </p>
-
-              <Link
-                href="/projects"
-                className="mt-6 inline-flex items-center justify-center gap-3 rounded-lg bg-[#0066FF] px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
-              >
-                Explore Projects
-                <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-
-            <div className="mt-5 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-              <span className="shrink-0 font-mono text-blue-600 dark:text-cyan-400">
-                {">_"}
-              </span>
-
-              <p className="text-xs leading-6 text-slate-600 dark:text-slate-400 sm:text-sm">
-                Build something new. Learn from every line of code.
-              </p>
-            </div>
-          </section>
+          {/* Live progress for the authenticated learner. */}
+          <div className="min-w-0 lg:col-span-3">
+            <LearningProgress userId={user.id} />
+          </div>
         </div>
 
         {/* Available programming paths */}
