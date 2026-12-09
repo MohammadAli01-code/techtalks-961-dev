@@ -224,6 +224,7 @@ export async function completePortfolioMission(
 
   revalidatePath(baseRoute);
   revalidatePath(`${baseRoute}/levels/${mission.level}`);
+  revalidatePath("/account");
   revalidatePath(
     `${baseRoute}/levels/${mission.level}/missions/${mission.number}`,
   );

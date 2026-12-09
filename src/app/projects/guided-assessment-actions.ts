@@ -23,10 +23,11 @@ export async function submitGuidedAssessment(slug:Slug, optionIds:number[]):Prom
     return {success:false,error:"Could not submit. Complete every mission and retry."};
   }
   const r=Array.isArray(data)?data[0]:data;
-  if(!r || !Number.isInteger(r.correct_answers) || r.total_questions!==3) {
+  if(!r || !Number.isInteger(r.correct_answers) || r.total_questions!==3 || r.correct_answers<0 || r.correct_answers>3) {
     return {success:false,error:"Unexpected score response."};
   }
   revalidatePath(`/projects/${slug}`);
+  revalidatePath("/account");
   revalidatePath(`/projects/${slug}/assessment`);
   return {success:true,correctAnswers:r.correct_answers,totalQuestions:r.total_questions,alreadyCompleted:Boolean(r.already_completed)};
 }

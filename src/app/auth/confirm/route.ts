@@ -1,5 +1,6 @@
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
+import { safeNext } from "@/lib/auth/safe-next";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
 
     if (!error) {
       // Redirect to the homepage after verification.
-      return NextResponse.redirect(new URL("/", request.url));
+      return NextResponse.redirect(new URL(safeNext(searchParams.get("next")), request.url));
     }
   }
 

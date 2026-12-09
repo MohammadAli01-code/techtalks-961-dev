@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import AuthModal from "./AuthModal";
+import { safeNext } from "@/lib/auth/safe-next";
 
 type AuthMode = "login" | "register";
 
@@ -26,12 +27,11 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<AuthMode>("login");
 
   // Store the destination requested before opening the popup.
-  const [nextPath, setNextPath] = useState("/");
+  const [nextPath, setNextPath] = useState("/projects");
 
   const openAuthModal = useCallback((selectedMode: AuthMode, next = "/") => {
     // Allow only internal destinations.
-    const safePath =
-      next.startsWith("/") && !next.startsWith("//") ? next : "/";
+    const safePath = safeNext(next);
 
     setMode(selectedMode);
     setNextPath(safePath);

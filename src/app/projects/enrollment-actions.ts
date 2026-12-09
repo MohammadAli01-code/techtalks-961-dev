@@ -85,6 +85,7 @@ export async function startProject(formData: FormData) {
     throw new Error("Unable to start this project. Please try again.");
   }
 
+  revalidatePath("/account");
   revalidatePath(projectRoute);
 
   // Start at the first mission after enrollment.

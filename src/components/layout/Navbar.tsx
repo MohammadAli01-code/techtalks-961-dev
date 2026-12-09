@@ -186,7 +186,7 @@ export default function Navbar({
         "relative w-full border-b",
         "shadow-lg shadow-black/5 dark:shadow-black/10",
         "transition-[transform,background-color,border-color,box-shadow]",
-        "duration-300 ease-in-out",
+        "duration-300 ease-in-out focus-within:translate-y-0 motion-reduce:transition-none",
 
         // Hide while scrolling down.
         isNavbarVisible || isMenuOpen ? "translate-y-0" : "-translate-y-full",

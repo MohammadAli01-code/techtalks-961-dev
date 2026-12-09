@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { safeNext } from "@/lib/auth/safe-next";
+import Link from "next/link";
 import { useAuthModal } from "@/components/auth/AuthModalContext";
 
-export default function LoginForm() {
+export default function LoginForm({ inModal = false }) {
+  const fieldId = useId();
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
   const { nextPath, closeAuthModal, openAuthModal } = useAuthModal();
@@ -16,18 +19,8 @@ export default function LoginForm() {
   // Otherwise use the destination stored by the shared popup.
   const requestedNext = searchParams.get("next");
 
-  // Allow safe, internal destinations only.
-  const isSafePath = (path) =>
-    typeof path === "string" &&
-    path.startsWith("/") &&
-    !path.startsWith("//") &&
-    !path.includes("\\");
-
-  const redirectTo = isSafePath(requestedNext)
-    ? requestedNext
-    : isSafePath(nextPath)
-      ? nextPath
-      : "/";
+  const redirectTo = safeNext(requestedNext, safeNext(nextPath));
+  const confirmationFailed = searchParams.get("error") === "confirmation_failed";
   // Store the user's input values.
   const [formData, setFormData] = useState({
     email: "",
@@ -63,7 +56,7 @@ export default function LoginForm() {
 
     if (!formData.email.trim()) {
       newErrors.email = "Email is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       newErrors.email = "Please enter a valid email address.";
     }
 
@@ -78,6 +71,7 @@ export default function LoginForm() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (isLoading) return;
 
     // Clear previous status messages.
     setStatusMessage("");
@@ -131,22 +125,23 @@ export default function LoginForm() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-10">
+    <div className="auth-form mx-auto w-full max-w-md px-4 py-8">
       <h1 className="mb-2 text-center text-2xl font-bold">Welcome Back</h1>
 
-      <p className="mb-6 text-center text-gray-600">
+      <p className="mb-6 text-center text-slate-600 dark:text-slate-300">
         Log in to continue your learning journey.
       </p>
 
+      {confirmationFailed && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">The confirmation link is invalid or expired. Please try signing in or registering again.</p>}
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {/* Email field */}
         <div>
-          <label htmlFor="email" className="mb-1 block">
+          <label htmlFor={fieldId + "-email"} className="mb-1 block">
             Email Address
           </label>
 
           <input
-            id="email"
+            id={fieldId + "-email"}
             name="email"
             type="email"
             required
@@ -154,15 +149,15 @@ export default function LoginForm() {
             value={formData.email}
             onChange={handleChange}
             aria-invalid={Boolean(errors.email)}
-            aria-describedby={errors.email ? "login-email-error" : undefined}
+            aria-describedby={errors.email ? (fieldId + "-email-error") : undefined}
             placeholder="Enter your email"
-            className="w-full rounded-lg border p-3"
+            className="w-full rounded-lg border border-slate-300 bg-white text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-white p-3"
           />
 
           {errors.email && (
             <p
-              id="login-email-error"
-              className="mt-1 text-sm text-red-600"
+              id={fieldId + "-email-error"}
+              className="mt-1 text-sm text-red-700 dark:text-red-300"
               role="alert"
             >
               {errors.email}
@@ -172,13 +167,13 @@ export default function LoginForm() {
 
         {/* Password field */}
         <div>
-          <label htmlFor="password" className="mb-1 block">
+          <label htmlFor={fieldId + "-password"} className="mb-1 block">
             Password
           </label>
 
           <div className="relative">
             <input
-              id="password"
+              id={fieldId + "-password"}
               name="password"
               type={showPassword ? "text" : "password"}
               required
@@ -187,10 +182,10 @@ export default function LoginForm() {
               onChange={handleChange}
               aria-invalid={Boolean(errors.password)}
               aria-describedby={
-                errors.password ? "login-password-error" : undefined
+                errors.password ? (fieldId + "-password-error") : undefined
               }
               placeholder="Enter your password"
-              className="w-full rounded-lg border p-3 pr-12"
+              className="w-full rounded-lg border border-slate-300 bg-white text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-white p-3 pr-12"
             />
 
             {/* Toggle password visibility without submitting the form. */}
@@ -243,8 +238,8 @@ export default function LoginForm() {
 
           {errors.password && (
             <p
-              id="login-password-error"
-              className="mt-1 text-sm text-red-600"
+              id={fieldId + "-password-error"}
+              className="mt-1 text-sm text-red-700 dark:text-red-300"
               role="alert"
             >
               {errors.password}
@@ -277,13 +272,11 @@ export default function LoginForm() {
       {/* Switch to Register inside the same modal */}
       <p className="mt-5 text-center">
         Don&apos;t have an account?{" "}
-        <button
-          type="button"
-          onClick={() => openAuthModal("register", nextPath)}
-          className="text-blue-600 underline"
-        >
-          Sign up
-        </button>
+        {inModal ? (
+          <button type="button" onClick={() => openAuthModal("register", redirectTo)} className="text-blue-700 underline dark:text-cyan-300">Sign up</button>
+        ) : (
+          <Link href={`/register?next=${encodeURIComponent(redirectTo)}`} className="text-blue-700 underline dark:text-cyan-300">Sign up</Link>
+        )}
       </p>
     </div>
   );

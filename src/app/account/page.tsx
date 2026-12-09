@@ -37,7 +37,7 @@ export default async function AccountPage() {
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    redirect("/login");
+    redirect("/login?next=%2Faccount");
   }
 
   // Retrieve the authenticated user's profile.
