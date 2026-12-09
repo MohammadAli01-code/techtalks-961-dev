@@ -24,7 +24,7 @@ const technologies = [
     number: "03",
     title: "PHP",
     description:
-      "Explore backend development and build dynamic, data-driven web applications.",
+      "PHP guided projects are planned for a future release.",
     icon: "</>",
   },
 ];
@@ -111,7 +111,7 @@ export default function ProjectsPreview() {
                   {technology.icon}
                 </div>
 
-                <span className="font-mono text-sm text-slate-500">
+                <span className="font-mono text-sm text-slate-600 dark:text-slate-400">
                   {technology.number}
                 </span>
               </div>
@@ -119,6 +119,7 @@ export default function ProjectsPreview() {
               {/* Technology title */}
               <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                 {technology.title}
+                {technology.title === "PHP" && <span className="ml-2 text-xs font-medium text-slate-600 dark:text-slate-300">Coming soon</span>}
               </h3>
 
               {/* Technology description */}

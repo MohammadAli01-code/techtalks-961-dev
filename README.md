@@ -14,6 +14,7 @@ Use Node.js 22.18+ (Node 24 was used for QA).
 3. Apply the migrations in chronological order to a test Supabase database. If using the Supabase CLI, start the local stack and run migrations locally (Docker required). For an existing database, review the new Sprint 4 migration and apply it through your normal reviewed migration process; do not reset production.
 4. Set Auth's Site URL and allowed redirect URLs for the applicable environment. The custom confirmation endpoint is `/auth/confirm`, expecting `token_hash` and `type=email`. If email verification is enabled, configure the email template to target that endpoint with those values; see `docs/sprint4-verification.md`.
 5. Run `npm run dev` and open http://localhost:3000.
+6. For password recovery and post-Sprint 4 release settings, see [the release handoff](docs/post-sprint4-release.md).
 
 ## Verification
 ```sh

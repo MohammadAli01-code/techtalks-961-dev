@@ -133,6 +133,7 @@ export default function LoginForm({ inModal = false }) {
       </p>
 
       {confirmationFailed && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">The confirmation link is invalid or expired. Please try signing in or registering again.</p>}
+      {searchParams.get("password") === "updated" && <p role="status" className="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-700">Password updated. Log in with your new password.</p>}
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {/* Email field */}
         <div>
@@ -245,6 +246,10 @@ export default function LoginForm({ inModal = false }) {
               {errors.password}
             </p>
           )}
+        </div>
+
+        <div className="text-right">
+          <Link href="/forgot-password" onClick={inModal ? closeAuthModal : undefined} className="text-sm text-blue-700 underline dark:text-cyan-300">Forgot password?</Link>
         </div>
 
         <button

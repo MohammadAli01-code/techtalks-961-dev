@@ -27,7 +27,8 @@ const technologies = [
   },
 ];
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: PageProps<"/account">) {
+  const passwordUpdated = (await searchParams).password === "updated";
   const supabase = await createClient();
 
   // Verify the authenticated user on the server.
@@ -87,6 +88,7 @@ export default async function AccountPage() {
       <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-[28rem] h-96 w-96 rounded-full bg-cyan-400/[0.07] blur-[110px] dark:bg-cyan-400/[0.06]" />
 
       <div className="relative z-10 mx-auto max-w-7xl space-y-7 sm:space-y-8">
+        {passwordUpdated && <p role="status" className="rounded-lg border border-emerald-500 p-4 text-sm">Your password was updated. Please log out and sign in with your new password.</p>}
         {/* Overview / welcome section. */}
         <header className="relative overflow-hidden rounded-[26px] border border-slate-200/90 bg-white px-6 py-8 shadow-[0_16px_46px_rgba(22,50,95,0.055)] dark:border-white/10 dark:bg-[#11182b] dark:shadow-[0_18px_50px_rgba(0,0,0,0.19)] sm:px-9 sm:py-10 lg:px-11">
           <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0066FF] via-blue-400 to-cyan-400" />

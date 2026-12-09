@@ -793,6 +793,11 @@ export default function MissionWorkspace({
                     completion check below to verify your work.
                   </div>
                 )}
+                {solutionDownloadHref && imagePreview && (
+                  <p className="mt-4 text-xs leading-6 text-slate-600 dark:text-slate-300">
+                    Reference screenshots use sample data in a fresh browser session. Your saved data, date, theme and screen size may change the appearance. To compare with the default sample, open the downloaded checkpoint in a private browser window so your existing work stays intact.
+                  </p>
+                )}
                 <div className="mt-6 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-7 text-emerald-900 dark:border-emerald-400/20 dark:bg-emerald-400/[0.07] dark:text-emerald-100">
                   <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
                     <Icon name="check" className="h-4 w-4" />

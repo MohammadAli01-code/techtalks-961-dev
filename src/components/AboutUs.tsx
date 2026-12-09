@@ -101,7 +101,7 @@ export default function AboutUs() {
               Meet the Developers
             </h3>
 
-            <p className="mt-3 text-sm text-slate-400">
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
               The people behind 961-Dev.
             </p>
           </div>
@@ -121,7 +121,7 @@ export default function AboutUs() {
                 Computer Science Graduate
               </p>
 
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-500">
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                 Lebanese University
               </p>
 
@@ -148,7 +148,7 @@ export default function AboutUs() {
                 Computer Science Graduate
               </p>
 
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-500">
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                 Lebanese University
               </p>
 
