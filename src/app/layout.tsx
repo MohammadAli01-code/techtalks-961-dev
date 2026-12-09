@@ -48,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Header />
 
           {/* Current page content */}
-          <main className="w-full flex-1">{children}</main>
+          <div className="w-full flex-1">{children}</div>
 
           {/* Shared footer */}
           <Footer />

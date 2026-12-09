@@ -13,7 +13,7 @@ export default function ThemeToggle({ showLabel = false }: ThemeToggleProps) {
 
     html.classList.toggle("dark", nextIsDark);
 
-    localStorage.setItem("961dev-theme", nextIsDark ? "dark" : "light");
+    try { localStorage.setItem("961-dev-theme", nextIsDark ? "dark" : "light"); } catch { /* Storage may be blocked. */ }
   }
 
   return (

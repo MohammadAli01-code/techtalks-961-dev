@@ -51,10 +51,11 @@ export default function ThemeToggle() {
     );
 
     // Save the selected theme.
-    localStorage.setItem(
-      "961-dev-theme",
-      nextIsDark ? "dark" : "light"
-    );
+    try {
+      localStorage.setItem("961-dev-theme", nextIsDark ? "dark" : "light");
+    } catch {
+      // The current theme still works when persistence is blocked.
+    }
   }
 
   return (

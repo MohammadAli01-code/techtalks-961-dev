@@ -199,6 +199,7 @@ export async function completeGuidedMission(
 
   revalidatePath(projectRoute);
   revalidatePath(`${projectRoute}/levels/${mission.level}`);
+  revalidatePath("/account");
   revalidatePath(
     `${projectRoute}/levels/${mission.level}/missions/${mission.number}`,
   );

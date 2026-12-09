@@ -77,6 +77,7 @@ export async function submitPortfolioAssessment(
   }
 
   revalidatePath("/projects/personal-portfolio/assessment");
+  revalidatePath("/account");
   revalidatePath("/projects/personal-portfolio");
 
   return {

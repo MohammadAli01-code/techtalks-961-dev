@@ -1,12 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { safeNext } from "@/lib/auth/safe-next";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuthModal } from "@/components/auth/AuthModalContext";
 
-export default function RegisterForm() {
+export default function RegisterForm({ inModal = false }) {
+  const fieldId = useId();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   // Switch between registration and login within the modal.
-  const { openAuthModal, nextPath } = useAuthModal();
+  const { openAuthModal, closeAuthModal, nextPath } = useAuthModal();
+  const redirectTo = safeNext(searchParams.get("next"), safeNext(nextPath));
 
   // Store the registration form values.
   const [formData, setFormData] = useState({
@@ -47,11 +54,13 @@ export default function RegisterForm() {
 
     if (!formData.fullName.trim()) {
       newErrors.fullName = "Full name is required.";
+    } else if (formData.fullName.trim().length < 2 || formData.fullName.trim().length > 80) {
+      newErrors.fullName = "Your name must contain between 2 and 80 characters.";
     }
 
     if (!formData.email.trim()) {
       newErrors.email = "Email is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       newErrors.email = "Please enter a valid email address.";
     }
 
@@ -73,6 +82,7 @@ export default function RegisterForm() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (isLoading) return;
 
     setStatusMessage("");
     setStatusType("");
@@ -91,6 +101,7 @@ export default function RegisterForm() {
         email: formData.email.trim(),
         password: formData.password,
         options: {
+          emailRedirectTo: new URL(`/auth/confirm?next=${encodeURIComponent(redirectTo)}`, window.location.origin).href,
           data: {
             full_name: formData.fullName.trim(),
           },
@@ -105,7 +116,9 @@ export default function RegisterForm() {
 
       if (data.session) {
         // Email confirmation may be disabled.
-        setStatusMessage("Account created successfully! You are signed in.");
+        closeAuthModal();
+        router.push(redirectTo);
+        router.refresh();
       } else {
         // Common when email confirmation is enabled.
         setStatusMessage(
@@ -137,24 +150,24 @@ export default function RegisterForm() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-10">
+    <div className="auth-form mx-auto w-full max-w-md px-4 py-8">
       <h1 className="mb-2 text-center text-2xl font-bold">
         Create Your Account
       </h1>
 
-      <p className="mb-6 text-center text-gray-600">
+      <p className="mb-6 text-center text-slate-600 dark:text-slate-300">
         Start your learning journey with 961-Dev.
       </p>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {/* Full Name */}
         <div>
-          <label htmlFor="fullName" className="mb-1 block">
+          <label htmlFor={fieldId + "-fullName"} className="mb-1 block">
             Full Name
           </label>
 
           <input
-            id="fullName"
+            id={fieldId + "-fullName"}
             name="fullName"
             type="text"
             required
@@ -162,12 +175,13 @@ export default function RegisterForm() {
             value={formData.fullName}
             onChange={handleChange}
             aria-invalid={Boolean(errors.fullName)}
+            aria-describedby={errors.fullName ? fieldId + "-fullName-error" : undefined}
             placeholder="Enter your full name"
-            className="w-full rounded-lg border p-3"
+            className="w-full rounded-lg border border-slate-300 bg-white text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-white p-3"
           />
 
           {errors.fullName && (
-            <p className="mt-1 text-sm text-red-600" role="alert">
+            <p id={fieldId + "-fullName-error"} className="mt-1 text-sm text-red-700 dark:text-red-300" role="alert">
               {errors.fullName}
             </p>
           )}
@@ -175,12 +189,12 @@ export default function RegisterForm() {
 
         {/* Email */}
         <div>
-          <label htmlFor="registerEmail" className="mb-1 block">
+          <label htmlFor={fieldId + "-registerEmail"} className="mb-1 block">
             Email Address
           </label>
 
           <input
-            id="registerEmail"
+            id={fieldId + "-registerEmail"}
             name="email"
             type="email"
             required
@@ -188,12 +202,13 @@ export default function RegisterForm() {
             value={formData.email}
             onChange={handleChange}
             aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? fieldId + "-email-error" : undefined}
             placeholder="Enter your email"
-            className="w-full rounded-lg border p-3"
+            className="w-full rounded-lg border border-slate-300 bg-white text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-white p-3"
           />
 
           {errors.email && (
-            <p className="mt-1 text-sm text-red-600" role="alert">
+            <p id={fieldId + "-email-error"} className="mt-1 text-sm text-red-700 dark:text-red-300" role="alert">
               {errors.email}
             </p>
           )}
@@ -201,13 +216,13 @@ export default function RegisterForm() {
 
         {/* Password */}
         <div>
-          <label htmlFor="registerPassword" className="mb-1 block">
+          <label htmlFor={fieldId + "-registerPassword"} className="mb-1 block">
             Password
           </label>
 
           <div className="relative">
             <input
-              id="registerPassword"
+              id={fieldId + "-registerPassword"}
               name="password"
               type={showPassword ? "text" : "password"}
               required
@@ -215,8 +230,9 @@ export default function RegisterForm() {
               value={formData.password}
               onChange={handleChange}
               aria-invalid={Boolean(errors.password)}
+            aria-describedby={errors.password ? fieldId + "-password-error" : undefined}
               placeholder="Enter your password"
-              className="w-full rounded-lg border p-3 pr-12"
+              className="w-full rounded-lg border border-slate-300 bg-white text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-white p-3 pr-12"
             />
 
             {/* Show or hide the registration password. */}
@@ -266,7 +282,7 @@ export default function RegisterForm() {
           </div>
 
           {errors.password && (
-            <p className="mt-1 text-sm text-red-600" role="alert">
+            <p id={fieldId + "-password-error"} className="mt-1 text-sm text-red-700 dark:text-red-300" role="alert">
               {errors.password}
             </p>
           )}
@@ -274,13 +290,13 @@ export default function RegisterForm() {
 
         {/* Confirm Password */}
         <div>
-          <label htmlFor="confirmPassword" className="mb-1 block">
+          <label htmlFor={fieldId + "-confirmPassword"} className="mb-1 block">
             Confirm Password
           </label>
 
           <div className="relative">
             <input
-              id="confirmPassword"
+              id={fieldId + "-confirmPassword"}
               name="confirmPassword"
               type={showConfirmPassword ? "text" : "password"}
               required
@@ -288,8 +304,9 @@ export default function RegisterForm() {
               value={formData.confirmPassword}
               onChange={handleChange}
               aria-invalid={Boolean(errors.confirmPassword)}
+            aria-describedby={errors.confirmPassword ? fieldId + "-confirmPassword-error" : undefined}
               placeholder="Confirm your password"
-              className="w-full rounded-lg border p-3 pr-12"
+              className="w-full rounded-lg border border-slate-300 bg-white text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-white p-3 pr-12"
             />
 
             {/* Control confirmation visibility independently. */}
@@ -343,7 +360,7 @@ export default function RegisterForm() {
           </div>
 
           {errors.confirmPassword && (
-            <p className="mt-1 text-sm text-red-600" role="alert">
+            <p id={fieldId + "-confirmPassword-error"} className="mt-1 text-sm text-red-700 dark:text-red-300" role="alert">
               {errors.confirmPassword}
             </p>
           )}
@@ -375,13 +392,11 @@ export default function RegisterForm() {
       {/* Switch to Login inside the same modal */}
       <p className="mt-5 text-center">
         Already have an account?{" "}
-        <button
-          type="button"
-          onClick={() => openAuthModal("login", nextPath)}
-          className="text-blue-600 underline"
-        >
-          Log in
-        </button>
+        {inModal ? (
+          <button type="button" onClick={() => openAuthModal("login", redirectTo)} className="text-blue-700 underline dark:text-cyan-300">Log in</button>
+        ) : (
+          <Link href={`/login?next=${encodeURIComponent(redirectTo)}`} className="text-blue-700 underline dark:text-cyan-300">Log in</Link>
+        )}
       </p>
     </div>
   );

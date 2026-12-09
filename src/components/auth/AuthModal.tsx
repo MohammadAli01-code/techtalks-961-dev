@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import LoginForm from "./LoginForm";
 import RegisterForm from "./RegisterForm";
@@ -103,30 +103,32 @@ export default function AuthModal({ isOpen, mode, onClose }: AuthModalProps) {
           mode === "login" ? "Log in to 961-Dev" : "Register for 961-Dev"
         }
         tabIndex={-1}
-        className="relative my-auto w-full max-w-md rounded-3xl border border-cyan-400/20 bg-white p-4 shadow-[0_25px_100px_rgba(34,211,238,0.15)] sm:p-6"
+        className="relative my-auto w-full max-w-md rounded-3xl border border-cyan-400/20 bg-white dark:bg-[#151d34] p-4 shadow-[0_25px_100px_rgba(34,211,238,0.15)] sm:p-6"
       >
         {/* Close popup */}
         <button
           type="button"
           onClick={onClose}
           aria-label="Close authentication form"
-          className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-600 transition hover:bg-slate-200"
+          className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-700 text-xl text-slate-600 dark:text-white transition hover:bg-slate-200 dark:hover:bg-slate-600"
         >
           ×
         </button>
 
         {/* Branding */}
         <div className="pt-5 text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-600">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-600 dark:text-cyan-300">
             961-Dev
           </p>
 
-          <p className="mt-2 text-sm text-slate-500">Learn. Build. Grow.</p>
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-300">Learn. Build. Grow.</p>
         </div>
 
         {/* Existing Supabase authentication forms */}
-        <div className="text-slate-900">
-          {mode === "login" ? <LoginForm /> : <RegisterForm />}
+        <div className="text-slate-900 dark:text-white">
+          <Suspense fallback={<p role="status">Loading…</p>}>
+            {mode === "login" ? <LoginForm inModal /> : <RegisterForm inModal />}
+          </Suspense>
         </div>
       </div>
     </div>,
