@@ -66,17 +66,19 @@ export default function Footer() {
               >
                 Projects
               </Link>
+
+              <Link href="/privacy" className="text-sm text-slate-600 hover:text-cyan-700 dark:text-slate-400 dark:hover:text-cyan-300">Privacy notice</Link>
             </div>
           </div>
         </div>
 
         {/* Bottom copyright area */}
         <div className="flex flex-col items-center justify-between gap-3 pt-7 text-center sm:flex-row sm:text-left">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             © {currentYear} 961-Dev. All rights reserved.
           </p>
 
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             Built for developers, by developers.
           </p>
         </div>

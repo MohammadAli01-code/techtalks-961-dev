@@ -1,32 +1,54 @@
-import { type EmailOtpType } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { safeNext } from "@/lib/auth/safe-next";
+import { recoveryCookie } from "@/lib/auth/recovery";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
+  const tokenHash = searchParams.get("token_hash");
+  const type = searchParams.get("type");
 
-  // Read the confirmation token and its type.
-  const token_hash = searchParams.get("token_hash");
-  const type = searchParams.get("type") as EmailOtpType | null;
+  function redirectTo(path: string) {
+    // Relative redirects preserve the public browser origin behind a reverse proxy.
+    return new NextResponse(null, {
+      status: 303,
+      headers: {
+        Location: path,
+        "Cache-Control": "private, no-store",
+        "Referrer-Policy": "no-referrer",
+      },
+    });
+  }
 
-  if (token_hash && type === "email") {
+  if (tokenHash && (type === "email" || type === "recovery")) {
     const supabase = await createClient();
-
-    // Verify the email token and establish a session.
-    const { error } = await supabase.auth.verifyOtp({
-      token_hash,
+    const { data, error } = await supabase.auth.verifyOtp({
+      token_hash: tokenHash,
       type,
     });
 
-    if (!error) {
-      // Redirect to the homepage after verification.
-      return NextResponse.redirect(new URL(safeNext(searchParams.get("next")), request.url));
+    if (!error && data.session) {
+      if (type === "email") {
+        return redirectTo(safeNext(searchParams.get("next")));
+      }
+
+      const claims = await supabase.auth.getClaims(data.session.access_token);
+      const sessionId = claims.data?.claims.session_id;
+      if (!claims.error && sessionId) {
+        const response = redirectTo("/reset-password");
+        response.cookies.set(recoveryCookie, sessionId, {
+          httpOnly: true,
+          secure: request.nextUrl.protocol === "https:" || request.headers.get("x-forwarded-proto") === "https",
+          sameSite: "lax",
+          path: "/",
+          maxAge: 15 * 60,
+        });
+        return response;
+      }
     }
   }
 
-  // Missing, invalid, or expired confirmation token.
-  return NextResponse.redirect(
-    new URL("/login?error=confirmation_failed", request.url),
-  );
+  return redirectTo(type === "recovery"
+    ? "/forgot-password?error=recovery_failed"
+    : "/login?error=confirmation_failed");
 }

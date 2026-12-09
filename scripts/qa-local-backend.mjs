@@ -21,11 +21,12 @@ export async function startFixture(port = 54321) {
     await db.exec(await readFile('supabase/migrations/' + file, 'utf8'));
   const accounts = new Map();
   const tokens = new Map();
+  const recoveryLinks = new Map();
   const secret = randomBytes(32);
   const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
   function session(user) {
     const exp = Math.floor(Date.now()/1000) + 3600;
-    const base = encode({alg:'HS256',typ:'JWT'})+'.'+encode({sub:user.id,role:'authenticated',aud:'authenticated',exp,iat:exp-3600,email:user.email});
+    const base = encode({alg:'HS256',typ:'JWT'})+'.'+encode({sub:user.id,role:'authenticated',aud:'authenticated',session_id:randomUUID(),exp,iat:exp-3600,email:user.email});
     const token = base+'.'+createHmac('sha256',secret).update(base).digest('base64url');
     tokens.set(token,user);
     return {access_token:token,refresh_token:randomUUID(),token_type:'bearer',expires_in:3600,expires_at:exp,user};
@@ -66,7 +67,22 @@ export async function startFixture(port = 54321) {
           if(!account || account.password!==body.password) return send(400,{code:'invalid_credentials',message:'Invalid credentials'});
           return send(200,session(account.user));
         }
-        if(url.pathname==='/auth/v1/user') return user ? send(200,user) : send(401,{code:'bad_jwt',message:'No session'});
+        if(url.pathname==='/auth/v1/recover') {
+          const account=accounts.get(body.email);
+          if(account) recoveryLinks.set(body.email, randomUUID());
+          return send(200,{});
+        }
+        if(url.pathname==='/auth/v1/verify' && body.type==='recovery') {
+          const match=[...recoveryLinks].find(([,token])=>token===body.token_hash);
+          if(!match) return send(403,{code:'otp_expired',message:'Expired token'});
+          recoveryLinks.delete(match[0]);
+          return send(200,session(accounts.get(match[0]).user));
+        }
+        if(url.pathname==='/auth/v1/user') {
+          if(!user) return send(401,{code:'bad_jwt',message:'No session'});
+          if(req.method==='PUT' && body.password) accounts.get(user.email).password=body.password;
+          return send(200,user);
+        }
         if(url.pathname==='/auth/v1/logout') {
           tokens.delete(req.headers.authorization?.replace(/^Bearer /,''));
           return send(204);
@@ -129,5 +145,5 @@ export async function startFixture(port = 54321) {
     await queue;
   });
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
-  return {db,close:async()=>{await new Promise(r=>server.close(r));await db.close();}};
+  return {db,recoveryLinks,close:async()=>{await new Promise(r=>server.close(r));await db.close();}};
 }

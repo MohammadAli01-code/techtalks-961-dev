@@ -58,6 +58,12 @@ try {
       await access('public' + row.expected_image_path);
     }
   });
+  await check('Todo final solution uses explicit priority ordering', async () => {
+    const solution = await value("select m.final_answer from missions m join levels l on l.id=m.level_id join projects p on p.id=l.project_id where p.slug='todo-list' and m.mission_number=14");
+    assert.ok(solution.includes('High: 0, Medium: 1, Low: 2'));
+    assert.ok(solution.includes('priorityRank[a.priority] - priorityRank[b.priority]'));
+    assert.ok(!solution.includes('a.priority.localeCompare(b.priority)'));
+  });
   await asUser(alice);
   await check('Profile creation, update, and cross-user isolation', async () => {
     assert.equal(await value('select display_name from profiles'),'Alice QA');

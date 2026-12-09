@@ -366,6 +366,10 @@ export default function RegisterForm({ inModal = false }) {
           )}
         </div>
 
+        <p className="text-sm text-slate-600 dark:text-slate-300">
+          Read our <Link href="/privacy" onClick={inModal ? closeAuthModal : undefined} className="text-blue-700 underline dark:text-cyan-300">Privacy notice</Link> to learn how your account and progress data are used.
+        </p>
+
         {/* Submit button */}
         <button
           type="submit"
